@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S Plus Physiotherapy — Book an Appointment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500;1,600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5f2ea;
+    --paper-deep:#e9e3d3;
+    --teal:#2f6b63;
+    --teal-deep:#1f4a44;
+    --teal-soft:#c3d8d2;
+    --coral:#d9704f;
+    --ink:#20302c;
+    --ink-soft:#54645d;
+    --slot-booked:#e3ddcb;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{ background:var(--paper); color:var(--ink); font-family:'Public Sans', sans-serif; line-height:1.6; }
+  a{color:inherit; text-decoration:none;}
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; font-size:0.7rem; color:var(--coral); }
+  h1,h2,h3{ font-family:'Lora', serif; font-weight:600; line-height:1.1; color:var(--ink); }
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 6vw; background:rgba(245,242,234,0.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid rgba(32,48,44,0.08);
+  }
+  .nav-mark{ font-family:'Lora', serif; font-weight:600; font-size:1.2rem; }
+  .nav-mark span{ color:var(--teal); font-style:italic; }
+  .nav-cta{ font-weight:600; font-size:0.82rem; background:var(--teal-deep); color:var(--paper); padding:10px 20px; border-radius:4px; }
+
+  .hero{ min-height:70vh; display:flex; flex-direction:column; justify-content:center; padding:120px 6vw 60px; }
+  .hero-badge{ display:inline-flex; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:0.82rem; color:var(--ink-soft); background:var(--teal-soft); padding:8px 16px; border-radius:30px; width:fit-content; margin-bottom:24px; }
+  .hero h1{ font-size:clamp(2.2rem, 6vw, 3.6rem); max-width:16ch; font-style:italic; }
+  .hero h1 span{ font-style:normal; color:var(--teal); }
+  .hero-sub{ max-width:52ch; font-size:1.05rem; color:var(--ink-soft); margin:20px 0 30px; }
+  .btn{ font-weight:600; font-size:0.92rem; padding:14px 28px; border-radius:4px; display:inline-flex; align-items:center; gap:8px; transition:transform .15s ease; }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn-primary{ background:var(--coral); color:#fff; }
+
+  section{ padding:70px 6vw; }
+  .section-head{ max-width:600px; margin-bottom:40px; }
+  .section-head h2{ font-size:clamp(1.7rem, 3.6vw, 2.3rem); margin-top:6px; font-style:italic; }
+
+  /* ---------- BOOKING WIDGET (signature, functional) ---------- */
+  .booking{ background:var(--paper-deep); border-radius:20px; padding:44px 6vw; }
+  .booking-card{
+    max-width:760px; margin:0 auto; background:#fff; border-radius:16px;
+    box-shadow:0 24px 50px rgba(32,48,44,0.1); overflow:hidden;
+  }
+  .booking-header{ background:var(--teal-deep); color:var(--paper); padding:22px 28px; }
+  .booking-header h3{ color:var(--paper); font-size:1.3rem; font-style:italic; }
+  .booking-header p{ font-size:0.85rem; color:var(--teal-soft); margin-top:4px; }
+  .booking-body{ padding:28px; }
+
+  .date-strip{ display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; margin-bottom:26px; }
+  .date-pill{
+    flex:0 0 auto; min-width:64px; text-align:center; padding:12px 8px; border-radius:10px;
+    border:1.5px solid var(--paper-deep); background:var(--paper); font-family:'IBM Plex Mono', monospace;
+  }
+  .date-pill .dow{ font-size:0.7rem; color:var(--ink-soft); text-transform:uppercase; }
+  .date-pill .dnum{ font-size:1.2rem; font-weight:600; margin-top:2px; }
+  .date-pill.active{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .date-pill.active .dow{ color:var(--teal-soft); }
+
+  .slot-label{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin-bottom:12px; }
+  .slot-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:10px; margin-bottom:28px; }
+  .slot{
+    font-family:'IBM Plex Mono', monospace; font-size:0.82rem; padding:11px 6px; border-radius:8px;
+    border:1.5px solid var(--paper-deep); background:var(--paper); color:var(--ink); text-align:center;
+  }
+  .slot.booked{ background:var(--slot-booked); color:#a89f88; text-decoration:line-through; cursor:not-allowed; }
+  .slot.selected{ background:var(--coral); border-color:var(--coral); color:#fff; }
+  .slot:not(.booked):hover{ border-color:var(--teal); }
+
+  .booking-form{ display:none; flex-direction:column; gap:14px; }
+  .booking-form.show{ display:flex; }
+  .booking-form input{
+    font-family:'Public Sans', sans-serif; font-size:0.95rem; padding:13px 16px;
+    border-radius:8px; border:1.5px solid var(--paper-deep); background:var(--paper);
+  }
+  .booking-form input:focus{ outline:none; border-color:var(--teal); }
+  .form-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .form-row input{ flex:1; min-width:180px; }
+
+  .confirm-screen{ display:none; text-align:center; padding:20px 0; }
+  .confirm-screen.show{ display:block; }
+  .confirm-check{
+    width:56px; height:56px; border-radius:50%; background:var(--teal); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:1.6rem; margin:0 auto 18px;
+  }
+  .confirm-ref{ font-family:'IBM Plex Mono', monospace; background:var(--paper); border:1.5px dashed var(--teal-soft); border-radius:10px; padding:16px; margin:20px 0; display:inline-block; }
+  .confirm-ref b{ color:var(--teal-deep); font-size:1.1rem; }
+  .link-btn{ color:var(--teal-deep); font-weight:600; border-bottom:1.5px solid var(--teal-deep); font-size:0.9rem; }
+
+  .selection-summary{ font-size:0.9rem; color:var(--ink-soft); margin-bottom:18px; min-height:20px; }
+  .selection-summary b{ color:var(--ink); }
+
+  /* ---------- SERVICES ---------- */
+  .service-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:20px; }
+  .service-card{ background:#fff; border-radius:12px; padding:24px; border:1px solid var(--paper-deep); }
+  .service-card h3{ font-size:1.15rem; margin-bottom:8px; }
+  .service-card p{ font-size:0.88rem; color:var(--ink-soft); }
+
+  /* ---------- REVIEWS ---------- */
+  .reviews{ background:var(--teal-deep); color:var(--paper); }
+  .reviews h2, .reviews .eyebrow{ color:var(--paper); }
+  .reviews .eyebrow{ color:var(--teal-soft); }
+  .review-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media(max-width:900px){ .review-grid{ grid-template-columns:1fr; } }
+  .review-card{ background:rgba(245,242,234,0.06); border:1px solid rgba(245,242,234,0.14); padding:22px; border-radius:12px; }
+  .review-stars{ color:var(--coral); margin-bottom:10px; }
+  .review-card p{ font-size:0.93rem; color:#dbe4e1; margin-bottom:12px; }
+  .review-name{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; text-transform:uppercase; color:var(--teal-soft); }
+
+  /* ---------- VISIT ---------- */
+  .visit{ display:grid; grid-template-columns:1fr 1fr; gap:44px; }
+  @media(max-width:820px){ .visit{ grid-template-columns:1fr; } }
+  .visit-label{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.05em; text-transform:uppercase; font-size:0.7rem; color:var(--coral); margin-bottom:6px; }
+  .map-frame{ border:1px solid var(--paper-deep); border-radius:12px; overflow:hidden; aspect-ratio:4/3; }
+  .map-frame iframe{ width:100%; height:100%; border:0; }
+
+  footer{ padding:36px 6vw; border-top:1px solid rgba(32,48,44,0.1); text-align:center; font-size:0.8rem; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-mark" style="display:flex; align-items:center; gap:10px;">
+    <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0;">
+      <circle cx="17" cy="17" r="16" fill="#2f6b63"/>
+      <path d="M17 9 L17 25 M9 17 L25 17" stroke="#f5f2ea" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    S Plus <span>Physio</span>
+  </div>
+  <a class="nav-cta" href="#booking">Book Appointment</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">★★★★★ 4.9 · 790+ reviews · Kothrud, Pune</div>
+  <h1>Recovery, <span>on your schedule.</span></h1>
+  <p class="hero-sub">Pick a day, pick a time, and see Dr. Kalpesh Shinde or Dr. Sayali without calling in — real-time slots, instant confirmation, no back-and-forth.</p>
+  <a class="btn btn-primary" href="#booking">Book your slot below ↓</a>
+</section>
+
+<section class="booking" id="booking">
+  <div class="section-head" style="margin:0 auto 30px; text-align:center; max-width:600px;">
+    <div class="eyebrow">Live demo — try it</div>
+    <h2>Book an appointment</h2>
+  </div>
+  <div class="booking-card">
+    <div class="booking-header">
+      <h3>Select a date &amp; time</h3>
+      <p>Slots update in real time — booked times are greyed out automatically.</p>
+    </div>
+    <div class="booking-body">
+
+      <div id="step-picker">
+        <div class="slot-label">Choose a doctor</div>
+        <div class="date-strip" id="doctorStrip" style="margin-bottom:26px;"></div>
+
+        <div class="slot-label">Choose a date</div>
+        <div class="date-strip" id="dateStrip"></div>
+
+        <div class="slot-label">Available times</div>
+        <div class="slot-grid" id="slotGrid"></div>
+
+        <div class="selection-summary" id="selectionSummary">Select a date and time to continue.</div>
+        <button class="btn btn-primary" id="continueBtn" style="opacity:0.4; pointer-events:none;">Continue →</button>
+      </div>
+
+      <form class="booking-form" id="bookingForm">
+        <div class="selection-summary" id="formSummary" style="margin-bottom:4px;"></div>
+        <div class="form-row">
+          <input type="text" id="patientName" placeholder="Full name" required>
+          <input type="tel" id="patientPhone" placeholder="Phone number" required>
+        </div>
+        <input type="text" id="patientReason" placeholder="Reason for visit (e.g. lower back pain)">
+        <div style="display:flex; gap:12px; margin-top:6px;">
+          <button type="button" class="link-btn" id="backBtn">← Back</button>
+          <button type="submit" class="btn btn-primary" style="margin-left:auto;">Confirm booking</button>
+        </div>
+      </form>
+
+      <div class="confirm-screen" id="confirmScreen">
+        <div class="confirm-check">✓</div>
+        <h3 style="font-style:italic;">You're booked!</h3>
+        <p style="color:var(--ink-soft); margin-top:8px;">A confirmation would normally be sent by SMS. Here's your slot:</p>
+        <div class="confirm-ref" id="confirmDetails"></div>
+        <div><button class="link-btn" id="bookAnotherBtn">Book another slot</button></div>
+      </div>
+
+    </div>
+  </div>
+  <p style="text-align:center; margin-top:22px; font-size:0.82rem; color:var(--ink-soft);">This is a working sample built for review — a live version would sync with the clinic's real calendar.</p>
+</section>
+
+<section>
+  <div class="section-head">
+    <div class="eyebrow">Treatments</div>
+    <h2>What we treat.</h2>
+  </div>
+  <div class="service-grid">
+    <div class="service-card"><h3>Dry Needling (Acupuncture)</h3><p>Targeted needling for muscle knots and chronic trigger-point pain.</p></div>
+    <div class="service-card"><h3>Matrix Therapy</h3><p>Joint mobilization used for frozen shoulder and restricted movement.</p></div>
+    <div class="service-card"><h3>Postural Training</h3><p>Corrective exercise for long-term posture and alignment issues.</p></div>
+    <div class="service-card"><h3>Musculoskeletal Pain Management</h3><p>Back, neck, and joint pain treated with a structured recovery plan.</p></div>
+    <div class="service-card"><h3>Traction Therapy</h3><p>Spinal decompression for disc-related back and neck pain.</p></div>
+    <div class="service-card"><h3>Shockwave &amp; Tapping</h3><p>Used for sports injuries like tennis elbow — often just days to recover.</p></div>
+  </div>
+</section>
+
+<section class="reviews">
+  <div class="section-head">
+    <div class="eyebrow">What patients say</div>
+    <h2>790+ reviews, one running theme.</h2>
+  </div>
+  <div class="review-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p>A patient's father dealing with a frozen shoulder was back to lifting his arm within a week after joint mobilization and matrix therapy, and returned to work in two weeks.</p>
+      <div class="review-name">— Practo review</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p>A tennis elbow patient found relief within five days using shockwave therapy and tapping, and was back to sport within ten.</p>
+      <div class="review-name">— Practo review</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p>A patient recovering from a lower back injury regained the ability to bend and move freely, crediting the doctors' clear guidance and home exercises.</p>
+      <div class="review-name">— Practo review</div>
+    </div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="section-head">
+    <div class="eyebrow">Find us</div>
+    <h2>Paud Road, Kothrud.</h2>
+  </div>
+  <div class="visit">
+    <div>
+      <div style="margin-bottom:20px;">
+        <div class="visit-label">Address</div>
+        <div>103, Sairam Apartment, Paud Road,<br>Above Subway, Kothrud, Pune 411038</div>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div class="visit-label">Hours</div>
+        <div style="color:var(--ink-soft);">Mon–Sat: 9:00 AM–2:00 PM, 4:00 PM–9:00 PM<br>Sunday: Closed<br><span style="font-size:0.8rem;">(source: Practo listing — confirm with clinic)</span></div>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div class="visit-label">Call</div>
+        <div>+91 95599 16655</div>
+      </div>
+    </div>
+    <div class="map-frame">
+      <iframe src="https://www.google.com/maps?q=S+Plus+Physiotherapy+Clinic+Kothrud+Pune&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer>Sample concept &amp; working booking demo built for review — not the live site.</footer>
+
+<script>
+  const dateStrip = document.getElementById('dateStrip');
+  const slotGrid = document.getElementById('slotGrid');
+  const selectionSummary = document.getElementById('selectionSummary');
+  const continueBtn = document.getElementById('continueBtn');
+  const stepPicker = document.getElementById('step-picker');
+  const bookingForm = document.getElementById('bookingForm');
+  const confirmScreen = document.getElementById('confirmScreen');
+  const formSummary = document.getElementById('formSummary');
+  const backBtn = document.getElementById('backBtn');
+  const bookAnotherBtn = document.getElementById('bookAnotherBtn');
+
+  const days = [];
+  const today = new Date();
+  for(let i=0;i<7;i++){
+    const d = new Date(today);
+    d.setDate(today.getDate()+i);
+    days.push(d);
+  }
+
+  const times = [];
+  for(let h=9; h<21; h++){
+    if(h===14 || h===15) continue; // lunch/off hours
+    times.push(`${h>12?h-12:h}:00 ${h>=12?'PM':'AM'}`);
+    times.push(`${h>12?h-12:h}:30 ${h>=12?'PM':'AM'}`);
+  }
+
+  const doctors = [
+    { name: 'Dr. Kalpesh Shinde', specialty: 'Ortho & Sports Rehab' },
+    { name: 'Dr. Sayali', specialty: 'Musculoskeletal & Posture' }
+  ];
+  let selectedDoctorIdx = 0;
+  let selectedDateIdx = 0;
+  let selectedTime = null;
+
+  function renderDoctors(){
+    const strip = document.getElementById('doctorStrip');
+    strip.innerHTML = '';
+    doctors.forEach((doc, idx)=>{
+      const pill = document.createElement('button');
+      pill.className = 'date-pill' + (idx===selectedDoctorIdx ? ' active':'');
+      pill.style.minWidth = '150px';
+      pill.innerHTML = `<div class="dow">${doc.specialty}</div><div class="dnum" style="font-size:0.95rem;">${doc.name}</div>`;
+      pill.onclick = ()=>{ selectedDoctorIdx = idx; renderDoctors(); updateSummary(); };
+      strip.appendChild(pill);
+    });
+  }
+
+  function seededBooked(dateIdx, timeIdx){
+    // deterministic pseudo-random "already booked" pattern
+    return ((dateIdx*7 + timeIdx*13) % 5) === 0;
+  }
+
+  function renderDates(){
+    dateStrip.innerHTML = '';
+    days.forEach((d, idx)=>{
+      const pill = document.createElement('button');
+      pill.className = 'date-pill' + (idx===selectedDateIdx ? ' active':'');
+      pill.innerHTML = `<div class="dow">${d.toLocaleDateString('en-US',{weekday:'short'})}</div><div class="dnum">${d.getDate()}</div>`;
+      pill.onclick = ()=>{ selectedDateIdx = idx; selectedTime = null; renderDates(); renderSlots(); updateSummary(); };
+      dateStrip.appendChild(pill);
+    });
+  }
+
+  function renderSlots(){
+    slotGrid.innerHTML = '';
+    times.forEach((t, idx)=>{
+      const booked = seededBooked(selectedDateIdx, idx);
+      const btn = document.createElement('button');
+      btn.className = 'slot' + (booked ? ' booked':'') + (selectedTime===t ? ' selected':'');
+      btn.textContent = t;
+      if(!booked){
+        btn.onclick = ()=>{ selectedTime = t; renderSlots(); updateSummary(); };
+      }
+      slotGrid.appendChild(btn);
+    });
+  }
+
+  function updateSummary(){
+    if(selectedTime){
+      const dateLabel = days[selectedDateIdx].toLocaleDateString('en-US',{weekday:'long', month:'short', day:'numeric'});
+      selectionSummary.innerHTML = `Selected: <b>${doctors[selectedDoctorIdx].name} — ${dateLabel} at ${selectedTime}</b>`;
+      continueBtn.style.opacity = '1';
+      continueBtn.style.pointerEvents = 'auto';
+    } else {
+      selectionSummary.textContent = 'Select a date and time to continue.';
+      continueBtn.style.opacity = '0.4';
+      continueBtn.style.pointerEvents = 'none';
+    }
+  }
+
+  continueBtn.onclick = ()=>{
+    const dateLabel = days[selectedDateIdx].toLocaleDateString('en-US',{weekday:'long', month:'short', day:'numeric'});
+    formSummary.innerHTML = `Booking with <b>${doctors[selectedDoctorIdx].name}</b> — ${dateLabel} at ${selectedTime}`;
+    stepPicker.style.display = 'none';
+    bookingForm.classList.add('show');
+  };
+
+  backBtn.onclick = ()=>{
+    bookingForm.classList.remove('show');
+    stepPicker.style.display = 'block';
+  };
+
+  bookingForm.onsubmit = (e)=>{
+    e.preventDefault();
+    const name = document.getElementById('patientName').value;
+    const dateLabel = days[selectedDateIdx].toLocaleDateString('en-US',{weekday:'long', month:'short', day:'numeric'});
+    const ref = 'SP-' + Math.floor(1000 + Math.random()*9000);
+    document.getElementById('confirmDetails').innerHTML =
+      `${name} with ${doctors[selectedDoctorIdx].name}<br>${dateLabel} · ${selectedTime}<br>Reference: <b>${ref}</b>`;
+    bookingForm.classList.remove('show');
+    confirmScreen.classList.add('show');
+  };
+
+  bookAnotherBtn.onclick = ()=>{
+    selectedTime = null;
+    confirmScreen.classList.remove('show');
+    stepPicker.style.display = 'block';
+    bookingForm.reset();
+    renderSlots();
+    updateSummary();
+  };
+
+  renderDoctors();
+  renderDates();
+  renderSlots();
+</script>
+
+</body>
+</html>
